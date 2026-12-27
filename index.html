@@ -65,9 +65,15 @@
       b64ToBytes(CT_B64)
     );
     const html = new TextDecoder("utf-8").decode(plainBuf);
-    document.open();
-    document.write(html);
-    document.close();
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    document.title = parsed.title;
+    document.head.replaceChildren(...Array.from(parsed.head.childNodes).map(n => document.importNode(n, true)));
+    document.body.replaceChildren(...Array.from(parsed.body.childNodes).map(n => document.importNode(n, true)));
+    document.body.querySelectorAll("script").forEach(oldS => {
+      const s = document.createElement("script");
+      s.textContent = oldS.textContent;
+      oldS.replaceWith(s);
+    });
   } catch (e) {
     fail("Could not unlock this page. Make sure the entire link was copied.");
   }
